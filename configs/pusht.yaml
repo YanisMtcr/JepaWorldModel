@@ -1,0 +1,23 @@
+name: pusht
+seed: 0
+
+data:
+  size: 64
+  n_train: 8000         # episodes: 1 M images, 12 GB on the GPU
+
+encoder:
+  blocks: 6
+
+predictor:
+  blocks: 4
+
+train:
+  steps: 20000
+  batch: 128
+  lr: 3.0e-4            # peak learning rate
+  lam: 0.09             # SIGReg weight
+
+eval:
+  mpc:
+    seeds: [0, 1, 2]
+    n_tasks: 200        # per seed: every test episode once

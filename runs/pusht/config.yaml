@@ -1,0 +1,51 @@
+name: pusht
+seed: 0
+runs_folder: runs
+data:
+  folder: data/pusht
+  size: 64
+  n_train: 8000
+  n_test: 200
+  frameskip: 5
+  history: 3
+  px_on_device: true
+encoder:
+  patch: 8
+  d: 192
+  blocks: 6
+  z_dim: 192
+  proj_dim: 2048
+predictor:
+  d: 192
+  blocks: 4
+train:
+  steps: 20000
+  batch: 128
+  lr: 0.0003
+  weight_decay: 0.001
+  warmup: 0.05
+  grad_clip: 1.0
+  lam: 0.09
+  sigreg_dirs: 1024
+  log_every: 500
+  save_every: 5000
+eval:
+  latents:
+    n: 4000
+    n_ref: 50000
+  mpc:
+    seeds:
+    - 0
+    - 1
+    - 2
+    n_tasks: 200
+    budget: 50
+    goal_offset: 25
+    n_exec: 5
+    cost: terminal
+    planners:
+      cem:
+        horizon: 5
+        n_samples: 300
+        n_iters: 30
+        n_elites: 30

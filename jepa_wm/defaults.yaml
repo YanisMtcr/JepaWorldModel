@@ -1,0 +1,51 @@
+# Every setting and its default value. An experiment file only lists what it changes.
+
+name: base              # run saved in <runs_folder>/<name>
+seed: 0
+runs_folder: runs
+
+data:
+  folder: data/pusht
+  size: 64              # multiple of encoder.patch
+  n_train: 2000         # episodes
+  n_test: 200           # keep fixed to compare runs
+  frameskip: 5          # sim steps between two frames
+  history: 3            # past frames seen by the predictor
+  px_on_device: true    # true: GPU | false: CPU (if it does not fit)
+
+encoder:                # ViT: image -> latent
+  patch: 8
+  d: 192
+  blocks: 6
+  z_dim: 192
+  proj_dim: 2048
+
+predictor:              # causal transformer: latents + actions -> next latent
+  d: 192
+  blocks: 4
+
+train:
+  steps: 20000
+  batch: 128
+  lr: 3.0e-4            # peak, AdamW one-cycle
+  weight_decay: 1.0e-3
+  warmup: 0.05          # fraction of steps
+  grad_clip: 1.0
+  lam: 0.09             # SIGReg weight; 0 -> collapse
+  sigreg_dirs: 1024
+  log_every: 500
+  save_every: 5000      # last step always saved
+
+eval:
+  latents:
+    n: 4000             # test windows
+    n_ref: 50000        # train images to compare to
+  mpc:
+    seeds: [0, 1]
+    n_tasks: 50         # per seed
+    budget: 50          # sim steps per task
+    goal_offset: 25     # goal = frame at start + 25 sim steps
+    n_exec: 5           # <= horizon
+    cost: terminal      # terminal | mean
+    planners:           # random | random_shooting | cem
+      cem: {horizon: 5, n_samples: 300, n_iters: 30, n_elites: 30}
