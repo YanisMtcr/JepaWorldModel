@@ -39,6 +39,35 @@ class SelfAttention(nn.Module):
         return out
 
 
+class MultiHeadAttention(nn.Module):
+    """Multi-head self-attention. (B, T, d) -> (B, T, d).
+
+    The vector of each token is cut into `heads` slices of size d / heads; each slice runs its own attention.
+    After each call, self.weights holds the attention weights (B, heads, T, T), detached, for inspection.
+    """
+
+    def __init__(self, d, heads, causal):
+        super().__init__()
+        assert d % heads == 0, "d must be a multiple of heads"
+        self.heads = heads
+        self.causal = causal
+        self.q = nn.Linear(d, d)
+        self.k = nn.Linear(d, d)
+        self.v = nn.Linear(d, d)
+        self.out = nn.Linear(d, d)
+
+    def split(self, x):
+        """(B, T, d) -> (B, heads, T, d / heads)."""
+        B, T, d = x.shape
+        return x.reshape(B, T, self.heads, d // self.heads).transpose(1, 2)
+
+    def forward(self, x):
+        B, T, d = x.shape
+        out, weights = attention(self.split(self.q(x)), self.split(self.k(x)), self.split(self.v(x)), self.causal)
+        self.weights = weights.detach()
+        return self.out(out.transpose(1, 2).reshape(B, T, d))
+
+
 class Block(nn.Module):
     """Pre-norm transformer block: attention then MLP, each added to its input. (B, T, d) -> (B, T, d)."""
 
