@@ -12,7 +12,7 @@ A minimal PyTorch reimplementation of [LeWorldModel](https://arxiv.org/abs/2603.
 | Image size | 64 px |
 | Training time | 23 minutes on an L4 |
 
-Figures: `notebooks/pusht.ipynb`.
+`notebooks/pusht.ipynb`.
 
 ## Install
 
